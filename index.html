@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Andrew's Apps</title>
+<meta name="description" content="A dashboard of personal projects, each linking to its live site or GitHub repo.">
+<style>
+  :root {
+    color-scheme: dark light;
+    --bg: #101218;
+    --card-bg: #1b1f29;
+    --card-bg-hover: #20242f;
+    --border: #2a2f3b;
+    --text: #e7e9ee;
+    --muted: #9aa1ae;
+    --accent: #5b8def;
+    --accent-dim: rgba(91,141,239,0.14);
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f6f7f9;
+      --card-bg: #ffffff;
+      --card-bg-hover: #ffffff;
+      --border: #e3e5ea;
+      --text: #1a1d24;
+      --muted: #656b78;
+      --accent: #2f5fd8;
+      --accent-dim: rgba(47,95,216,0.08);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 1100px; margin: 0 auto; padding: 48px 24px 80px; }
+  header { text-align: center; margin-bottom: 36px; }
+  h1 { font-size: 28px; margin: 0 0 8px; letter-spacing: -0.01em; }
+  header p { color: var(--muted); margin: 0; font-size: 15px; }
+
+  .filters { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 28px 0 32px; }
+  .filter-btn {
+    background: var(--card-bg); border: 1px solid var(--border); color: var(--muted);
+    padding: 7px 16px; border-radius: 999px; font-size: 13px; cursor: pointer; font-weight: 600;
+  }
+  .filter-btn.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px; text-decoration: none; color: inherit; display: flex; flex-direction: column;
+    gap: 10px; transition: transform .12s ease, background .12s ease, border-color .12s ease;
+  }
+  .card:hover { transform: translateY(-3px); background: var(--card-bg-hover); border-color: var(--accent); }
+  .card .top { display: flex; align-items: center; justify-content: space-between; }
+  .card .emoji { font-size: 26px; }
+  .card .cat {
+    font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; font-weight: 700;
+    color: var(--accent); background: var(--accent-dim); padding: 3px 9px; border-radius: 999px;
+  }
+  .card h3 { margin: 0; font-size: 17px; }
+  .card .meta { color: var(--muted); font-size: 12.5px; display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 6px; }
+  .card .lang-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .card .go { font-size: 13px; color: var(--accent); font-weight: 600; display: flex; align-items: center; gap: 4px; }
+  .card .go::after { content: '→'; transition: transform .12s ease; }
+  .card:hover .go::after { transform: translateX(3px); }
+
+  footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 60px; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Andrew's Apps</h1>
+    <p>A running index of personal projects — each card opens the live site if there is one, otherwise the GitHub repo.</p>
+  </header>
+
+  <div class="filters" id="filters"></div>
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    <a href="https://github.com/Andu7789" target="_blank" rel="noopener">github.com/Andu7789</a>
+  </footer>
+</main>
+
+<script>
+const LANG_COLORS = {
+  JavaScript: '#f1e05a',
+  TypeScript: '#3178c6',
+  HTML: '#e34c26',
+  MQL5: '#4a86cf',
+};
+
+const APPS = [
+  { name: 'Tradecopier v2', repo: 'Tradecopier_v2', url: 'https://andu7789.github.io/Tradecopier_v2/', emoji: '🔁', category: 'Trading', language: 'MQL5', updated: '2026-07-07T20:10:56Z' },
+  { name: 'Trading Journal', repo: 'Trading_journal', url: 'https://andu7789.github.io/Trading_journal/', emoji: '📓', category: 'Trading', language: 'JavaScript', updated: '2026-07-06T19:22:04Z' },
+  { name: 'Trading Goals', repo: 'Trading_goals', url: 'https://andu7789.github.io/Trading_goals/', emoji: '🎯', category: 'Trading', language: 'JavaScript', updated: '2025-12-12T09:53:06Z' },
+  { name: 'Credit Card Tracker', repo: 'creditcard_tracker', url: 'https://andu7789.github.io/creditcard_tracker/', emoji: '💳', category: 'Finance', language: 'JavaScript', updated: '2026-07-03T16:55:02Z' },
+  { name: 'Recipes', repo: 'my-recipes-next', url: 'https://github.com/Andu7789/my-recipes-next', emoji: '🍳', category: 'Recipes', language: 'TypeScript', updated: '2026-03-01T07:49:29Z' },
+  { name: 'Imran', repo: 'IMRAN', url: 'https://github.com/Andu7789/IMRAN', emoji: '🗂️', category: 'Personal', language: 'JavaScript', updated: '2026-07-03T21:33:09Z' },
+  { name: 'Travel App', repo: 'My-travel-app', url: 'https://andu7789.github.io/My-travel-app/', emoji: '✈️', category: 'Travel', language: 'TypeScript', updated: '2026-04-12T15:49:53Z' },
+  { name: 'Library', repo: 'My_library', url: 'https://andu7789.github.io/My_library/', emoji: '📚', category: 'Personal', language: 'JavaScript', updated: '2026-03-16T14:48:12Z' },
+  { name: 'Maisey Days', repo: 'maiseyDays_live', url: 'https://github.com/Andu7789/maiseyDays_live', emoji: '📅', category: 'Personal', language: 'TypeScript', updated: '2026-02-04T16:06:54Z' },
+  { name: 'Code Tracker', repo: 'code_tracker', url: 'https://github.com/Andu7789/code_tracker', emoji: '💻', category: 'Dev tools', language: 'HTML', updated: '2026-05-11T19:50:16Z' },
+];
+
+function relativeTime(iso) {
+  const then = new Date(iso).getTime();
+  const days = Math.floor((Date.now() - then) / 86400000);
+  if (days <= 0) return 'today';
+  if (days === 1) return 'yesterday';
+  if (days < 30) return `${days}d ago`;
+  if (days < 365) return `${Math.floor(days / 30)}mo ago`;
+  return `${Math.floor(days / 365)}y ago`;
+}
+
+function render(filter) {
+  const grid = document.getElementById('grid');
+  const apps = filter === 'All' ? APPS : APPS.filter(a => a.category === filter);
+  grid.innerHTML = apps.map(a => `
+    <a class="card" href="${a.url}" target="_blank" rel="noopener">
+      <div class="top">
+        <span class="emoji">${a.emoji}</span>
+        <span class="cat">${a.category}</span>
+      </div>
+      <h3>${a.name}</h3>
+      <div class="meta">
+        <span class="lang-dot" style="background:${LANG_COLORS[a.language] || '#888'}"></span>
+        ${a.language} &middot; updated ${relativeTime(a.updated)}
+      </div>
+      <div class="go">Open</div>
+    </a>
+  `).join('');
+}
+
+function renderFilters() {
+  const categories = ['All', ...new Set(APPS.map(a => a.category))];
+  const el = document.getElementById('filters');
+  el.innerHTML = categories.map((c, i) => `<button class="filter-btn${i === 0 ? ' active' : ''}" data-cat="${c}">${c}</button>`).join('');
+  el.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      el.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render(btn.dataset.cat);
+    });
+  });
+}
+
+renderFilters();
+render('All');
+</script>
+</body>
+</html>
